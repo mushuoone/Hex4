@@ -134,13 +134,17 @@ CET/
 
 ## 部署（Streamlit Community Cloud）
 
-1. `git push` 到一个 GitHub **公开**仓库——务必确认 `.venv/` 未被提交，否则仓库超限、构建必失败；
-2. 在 share.streamlit.io 选仓库，入口填 `app.py`，Deploy。
+仓库：**https://github.com/mushuoone/Hex4**（分支 `main`，已推送）
 
-两个已知的部署差异：
+1. 打开 share.streamlit.io → **New app** → 选仓库 `mushuoone/Hex4`；
+2. Branch 填 `main`，Main file path 填 `app.py`；
+3. Deploy。构建时自动读取 `requirements.txt` 与 `packages.txt`（后者用 apt 安装 `fonts-noto-cjk`，保证分享图可正常生成）。
 
-- **分享图会降级**：Linux 容器没有中文字体，`wuxing/card.py` 找不到候选字体会返回 `None`，页面显示"分享图暂不可用"文字提示，不会报错。要恢复该功能，往仓库放一份开源中文字体（如 Noto Sans SC）并加入 `FONT_CANDIDATES`。
-- **移动端堆叠依赖内部选择器**：`app.py` 内的 `@media (max-width:640px)` 用 `[data-testid="stHorizontalBlock"]` 改写 Streamlit 内部布局，Streamlit 大版本升级后需回归确认。
+三条部署须知：
+
+- **`.venv/` 已被 `.gitignore` 排除**，切勿用 `git add -f` 强制提交——仓库超限会导致构建必然失败；
+- **中文字体**：`packages.txt` 若未生效（构建日志里看不到 apt 安装步骤），分享图会降级为"暂不可用"的文字提示，其余功能不受影响；
+- **移动端堆叠**依赖 `[data-testid="stHorizontalBlock"]` 这一 Streamlit 内部选择器，大版本升级后需回归确认。
 
 ---
 
