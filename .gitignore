@@ -25,3 +25,6 @@ _card_check.png
 
 # 助手工作区元数据（非项目代码）
 .workbuddy/
+
+# 部署用干净分发目录（由 git archive 生成）
+.deploy/
