@@ -1,0 +1,5 @@
+# Streamlit Community Cloud 会在构建时 apt 安装此文件所列系统包。
+# fonts-noto-cjk 提供 NotoSansCJK-Regular.ttc / -Bold.ttc，
+# 正是 wuxing/card.py 中 FONT_CANDIDATES 的 Linux 候选路径；
+# 不装则分享图生成返回 None，页面降级为文字提示（不报错）。
+fonts-noto-cjk
