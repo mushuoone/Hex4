@@ -25,6 +25,7 @@ from wuxing.models import Chart, Reading
 # 中国无夏令时，固定东八区，避免 Windows 缺 IANA 时区库时的兼容问题
 CN_TZ = timezone(timedelta(hours=8))
 REFRESH_SECONDS = 30
+CARD_VERSION = "v1.2"  # 分享图版式版本，改动 card.py 视觉时同步递增
 
 # 设计令牌：单一强调色（赭石），文字非纯黑，背景为暖纸色
 ACCENT = "#B4532A"
@@ -123,6 +124,7 @@ def _reading(day_iso: str, birth_iso: str | None, hour: int | None) -> Reading:
 
 @st.cache_data(show_spinner=False)
 def _share_card_png(
+    card_version: str,
     day_iso: str,
     ganzhi: str,
     direction: str,
@@ -131,7 +133,11 @@ def _share_card_png(
     secondary: str,
     letter: str,
 ) -> bytes | None:
-    """缓存包装：绘图逻辑在 wuxing.card，与 Streamlit 解耦。"""
+    """缓存包装：绘图逻辑在 wuxing.card，与 Streamlit 解耦。
+
+    card_version 参与缓存键——改了 wuxing/card.py 的版式或标题后必须一并升版本号，
+    否则当日会命中旧缓存，页面显示上一版设计（实测踩过）。
+    """
     return render_card(
         day_iso=day_iso,
         ganzhi=ganzhi,
@@ -140,6 +146,7 @@ def _share_card_png(
         primary=primary,
         secondary=secondary,
         letter=letter,
+        version=card_version,
     )
 
 
@@ -329,6 +336,7 @@ def result_panel() -> None:
 
     # 分享图
     png = _share_card_png(
+        CARD_VERSION,
         reading.day.isoformat(),
         reading.day_ganzhi,
         reading.direction,
